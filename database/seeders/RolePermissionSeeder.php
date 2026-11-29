@@ -72,6 +72,7 @@ class RolePermissionSeeder extends Seeder
         $superAdmin->syncPermissions($categoryPermissions);
         $SuperAdmin->syncPermissions($expensePermissions);
         $superAdmin->syncPermissions($userPermissions);
+        $superAdmin->syncPermissions($reportPermissions);
     
         $staff = Role::findOrCreate('staff', 'web');
         $staff->syncPermissions([
@@ -89,6 +90,8 @@ class RolePermissionSeeder extends Seeder
             'orders.update_status',
             'reservations.view',
            'expenses.view',
+           'reports.sales',
+        
         
         ]);
 

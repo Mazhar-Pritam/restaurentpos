@@ -4,126 +4,112 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ReservationRequest;
 use App\Models\Customer;
+use App\Models\Order;
 use App\Models\Reservation;
 use App\Models\RestaurantTable;
 use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class ReservationController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Reservation::with(['table', 'customer'])
-            ->when($request->filled('search'), function ($q) use ($request): void {
-                $term = '%'.$request->input('search').'%';
-                $q->where(function ($query) use ($term): void {
-                    $query->where('guest_name', 'like', $term)->orWhere('phone', 'like', $term);
-                });
-            })
+        // তারিখ ঠিক না করলে আজ থেকে শুরু; তারিখের ঘর খালি করে খুঁজলে সব দেখায়
+        $from = $request->has('from') ? $request->input('from') : now()->toDateString();
+
+        $reservations = Reservation::with(['table', 'customer'])
+            ->when($from, fn ($q) => $q->whereDate('reserved_at', '>=', $from))
+            ->when($request->filled('to'), fn ($q) => $q->whereDate('reserved_at', '<=', $request->input('to')))
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->input('status')))
-            ->when($request->filled('date'), fn ($q) => $q->whereDate('reservation_at', $request->input('date')));
+            ->when($request->filled('search'), function ($query) use ($request): void {
+                $term = '%'.$request->input('search').'%';
+                $query->where(fn ($q) => $q->where('name', 'like', $term)->orWhere('phone', 'like', $term));
+            })
+            ->orderBy('reserved_at')
+            ->paginate(10)
+            ->withQueryString();
 
-        $reservations = $query->orderBy('reservation_at')->paginate(10)->withQueryString();
-
-        return view('reservations.index', compact('reservations'));
+        return view('reservations.index', compact('reservations', 'from'));
     }
 
     public function create()
     {
-        return view('reservations.create', [
-            'reservation' => new Reservation([
-                'party_size' => 2,
-                'duration_minutes' => 120,
-                'status' => 'booked',
-                'reservation_at' => now()->addHour()->startOfHour(),
-            ]),
-            'tables' => RestaurantTable::where('is_active', true)->orderBy('name')->get(),
-            'customers' => Customer::where('is_active', true)->orderBy('name')->get(),
-        ]);
+        return view('reservations.create', $this->formData(new Reservation(['guests' => 2, 'status' => 'booked'])));
     }
 
     public function store(ReservationRequest $request)
     {
-        $data = $request->validated();
-        $this->validatePartySize($data);
+        Reservation::create($request->validated() + ['status' => 'booked', 'user_id' => auth()->id()]);
 
-        $reservation = Reservation::create($data + ['user_id' => auth()->id()]);
-        $this->syncTableStatus($reservation);
-
-        return redirect()->route('reservations.index')->with('success', 'Reservation created successfully.');
+        return redirect()->route('reservations.index')->with('success', 'Reservation booked.');
     }
 
     public function edit(Reservation $reservation)
     {
-        return view('reservations.edit', [
-            'reservation' => $reservation,
-            'tables' => RestaurantTable::where('is_active', true)->orderBy('name')->get(),
-            'customers' => Customer::where('is_active', true)->orderBy('name')->get(),
-        ]);
+        if ($reservation->status !== 'booked') {
+            return redirect()->route('reservations.index')
+                ->with('error', 'Only a reservation that is still "Booked" can be edited.');
+        }
+
+        return view('reservations.edit', $this->formData($reservation));
     }
 
     public function update(ReservationRequest $request, Reservation $reservation)
     {
-        $data = $request->validated();
-        $this->validatePartySize($data);
+        if ($reservation->status !== 'booked') {
+            return redirect()->route('reservations.index')
+                ->with('error', 'Only a reservation that is still "Booked" can be edited.');
+        }
 
-        $oldTableId = $reservation->table_id;
-        $reservation->update($data);
-        $this->releaseTableIfNeeded($reservation, $oldTableId);
-        $this->syncTableStatus($reservation);
+        $reservation->update($request->validated());
 
-        return redirect()->route('reservations.index')->with('success', 'Reservation updated successfully.');
+        return redirect()->route('reservations.index')->with('success', 'Reservation updated.');
+    }
+
+    public function updateStatus(Request $request, Reservation $reservation)
+    {
+        $data = $request->validate([
+            'status' => ['required', Rule::in(['seated', 'completed', 'cancelled', 'no_show'])],
+        ]);
+
+        $allowed = Reservation::TRANSITIONS[$reservation->status] ?? [];
+        if (! in_array($data['status'], $allowed, true)) {
+            return back()->with('error', 'This reservation cannot be changed from "'.Reservation::STATUSES[$reservation->status].'" to "'.Reservation::STATUSES[$data['status']].'".');
+        }
+
+        DB::transaction(function () use ($reservation, $data): void {
+            $reservation->update(['status' => $data['status']]);
+
+            if ($data['status'] === 'seated') {
+                RestaurantTable::whereKey($reservation->table_id)->update(['status' => 'occupied']);
+            }
+
+            if ($data['status'] === 'completed') {
+                // ওই টেবিলে চলমান অর্ডার না থাকলে টেবিল Available
+                $open = Order::where('table_id', $reservation->table_id)->where('status', '!=', 'completed')->exists();
+                if (! $open) {
+                    RestaurantTable::whereKey($reservation->table_id)->update(['status' => 'available']);
+                }
+            }
+        });
+
+        return back()->with('success', 'Reservation marked '.strtolower(Reservation::STATUSES[$data['status']]).'.');
     }
 
     public function destroy(Reservation $reservation)
     {
         $reservation->delete();
-        $this->releaseTableIfNeeded($reservation, $reservation->table_id);
 
-        return redirect()->route('reservations.index')->with('success', 'Reservation cancelled.');
+        return redirect()->route('reservations.index')->with('success', 'Reservation deleted.');
     }
 
-    private function validatePartySize(array $data): void
+    private function formData(Reservation $reservation): array
     {
-        if (! empty($data['table_id'])) {
-            $table = RestaurantTable::find($data['table_id']);
-            if ($table && $data['party_size'] > $table->capacity) {
-                throw ValidationException::withMessages([
-                    'party_size' => 'Party size cannot exceed the selected table capacity of '.$table->capacity.'.',
-                ]);
-            }
-        }
-    }
-
-    private function syncTableStatus(Reservation $reservation): void
-    {
-        if (! $reservation->table_id) {
-            return;
-        }
-
-        if ($reservation->status === 'seated') {
-            RestaurantTable::whereKey($reservation->table_id)->update(['status' => 'occupied']);
-        } elseif ($reservation->status === 'booked') {
-            RestaurantTable::whereKey($reservation->table_id)->update(['status' => 'reserved']);
-        }
-    }
-
-    private function releaseTableIfNeeded(Reservation $reservation, ?int $oldTableId): void
-    {
-        $tableId = $oldTableId ?: $reservation->table_id;
-        if (! $tableId) {
-            return;
-        }
-
-        $activeReservation = Reservation::where('table_id', $tableId)
-            ->whereIn('status', ['booked', 'seated'])
-            ->exists();
-        $activeOrder = \App\Models\Order::where('table_id', $tableId)
-            ->where('status', '!=', 'completed')
-            ->exists();
-
-        if (! $activeReservation && ! $activeOrder) {
-            RestaurantTable::whereKey($tableId)->update(['status' => 'available']);
-        }
+        return [
+            'reservation' => $reservation,
+            'tables'      => RestaurantTable::where('is_active', true)->orderBy('name')->get(),
+            'customers'   => Customer::where('is_active', true)->orderBy('name')->get(),
+        ];
     }
 }

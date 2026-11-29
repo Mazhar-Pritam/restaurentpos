@@ -21,6 +21,9 @@ use App\Http\Controllers\PurchaseReturnController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\SalesReturnController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\CashRegisterController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\DashboardController;
 
 
 // লগইন, রেজিস্টার, পাসওয়ার্ড রিসেট, লগআউট: laravel/ui এর রুট
@@ -30,11 +33,11 @@ Auth::routes();
     Route::get('/', fn () => redirect('/dashboard'));
     Route::pattern('purchase', '[0-9]+');
     Route::pattern('order', '[0-9]+');
-
+    Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
 // এই গ্রুপের সব পেজ লগইন ছাড়া খুলবে না
     Route::middleware('auth')->group(function () {
 
-    Route::get('/dashboard', [HomeController::class, 'index'])->name('dashboard');
+   
     
     // Categories
     Route::resource('menu/categories', CategoryController::class)
@@ -155,8 +158,8 @@ Auth::routes();
        Route::get('inventory/low-stock', [LowStockController::class, 'index'])
                 ->name('low-stock')
                 ->middleware('can:ingredients.view');
-
-        Route::resource('purchases/returns', PurchaseReturnController::class)
+  
+           Route::resource('purchases/returns', PurchaseReturnController::class)
             ->only(['index', 'create', 'store', 'show', 'destroy'])
             ->names('purchase-returns')
             ->parameters(['returns' => 'purchase_return'])
@@ -164,7 +167,7 @@ Auth::routes();
             ->middlewareFor(['create', 'store'], 'can:purchase_returns.create')
             ->middlewareFor(['destroy'], 'can:purchase_returns.delete');        
 
-            Route::resource('expenses', ExpenseController::class)
+              Route::resource('expenses', ExpenseController::class)
                 ->except(['show'])
                 ->middlewareFor(['index'], 'can:expenses.view')
                 ->middlewareFor(['create', 'store'], 'can:expenses.create')
@@ -172,7 +175,7 @@ Auth::routes();
                 ->middlewareFor(['destroy'], 'can:expenses.delete');
 
 
-            Route::resource('orders/returns', SalesReturnController::class)
+                Route::resource('orders/returns', SalesReturnController::class)
                 ->only(['index', 'create', 'store', 'show', 'destroy'])
                 ->names('sales-returns')
                 ->parameters(['returns' => 'sales_return'])
@@ -181,12 +184,28 @@ Auth::routes();
                 ->middlewareFor(['destroy'], 'can:sales_returns.delete');
 
 
-         Route::resource('users', UserController::class)
+                Route::resource('users', UserController::class) 
                 ->except(['show', 'destroy'])
                 ->middlewareFor(['index'], 'can:users.view')
                 ->middlewareFor(['create', 'store'], 'can:users.create')
                 ->middlewareFor(['edit', 'update'], 'can:users.edit');
 
+                Route::prefix('expenses/cash-register')->name('cash-register.')->group(function () {
+                Route::get('/', [CashRegisterController::class, 'index'])->name('index')->middleware('can:register.view');
+                Route::get('open', [CashRegisterController::class, 'open'])->name('open')->middleware('can:register.open');
+                Route::post('open', [CashRegisterController::class, 'store'])->name('store')->middleware('can:register.open');
+                Route::get('{register_session}', [CashRegisterController::class, 'show'])->name('show')->middleware('can:register.view');
+                Route::get('{register_session}/close', [CashRegisterController::class, 'closeForm'])->name('close')->middleware('can:register.close');
+                Route::post('{register_session}/close', [CashRegisterController::class, 'close'])->name('close.store')->middleware('can:register.close');
+                });
+
+
+                Route::prefix('reports')->name('reports.')->group(function () {
+                Route::get('sales', [ReportController::class, 'sales'])->name('sales')->middleware('can:reports.sales');
+                Route::get('purchases', [ReportController::class, 'purchases'])->name('purchases')->middleware('can:reports.purchases');
+                Route::get('inventory', [ReportController::class, 'inventory'])->name('inventory')->middleware('can:reports.inventory');
+                Route::get('profit-loss', [ReportController::class, 'profitLoss'])->name('profit-loss')->middleware('can:reports.profit_loss');
+                 });
 
           Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit')->middleware('can:settings.view');
           Route::put('settings', [SettingController::class, 'update'])->name('settings.update')->middleware('can:settings.edit');
@@ -198,7 +217,7 @@ Auth::routes();
     // ('menu' ও 'menu/categories' এখানে নেই, কারণ ওগুলো উপরে বানানো হয়ে গেছে)
         $pages = [
             
-        'reports/sales', 'reports/purchases', 'reports/inventory', 'reports/profit-loss',
+        
         ];
 
     foreach ($pages as $page) {

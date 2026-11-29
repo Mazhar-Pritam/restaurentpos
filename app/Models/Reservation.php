@@ -2,29 +2,36 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Reservation extends Model
 {
-    use SoftDeletes;
+    use HasFactory, SoftDeletes;
+
+    // একটা বুকিং টেবিলটা কত মিনিট আটকে রাখে (একই টেবিলে এর মধ্যে আরেকটা বুকিং হবে না)
+    public const SLOT_MINUTES = 90;
 
     public const STATUSES = [
-        'booked' => 'Booked',
-        'seated' => 'Seated',
+        'booked'    => 'Booked',
+        'seated'    => 'Seated',
         'completed' => 'Completed',
         'cancelled' => 'Cancelled',
+        'no_show'   => 'No-show',
     ];
 
-    protected $fillable = [
-        'table_id', 'customer_id', 'guest_name', 'phone', 'party_size',
-        'reservation_at', 'duration_minutes', 'status', 'note', 'user_id',
+    // কোন স্ট্যাটাস থেকে কোন স্ট্যাটাসে যাওয়া যায়
+    public const TRANSITIONS = [
+        'booked' => ['seated', 'cancelled', 'no_show'],
+        'seated' => ['completed'],
     ];
+
+    protected $fillable = ['table_id', 'customer_id', 'name', 'phone', 'guests', 'reserved_at', 'status', 'note', 'user_id'];
 
     protected $casts = [
-        'reservation_at' => 'datetime',
-        'party_size' => 'integer',
-        'duration_minutes' => 'integer',
+        'reserved_at' => 'datetime',
+        'guests'      => 'integer',
     ];
 
     public function table()
