@@ -71,6 +71,7 @@ class RolePermissionSeeder extends Seeder
         $superAdmin = Role::findOrCreate('super-admin', 'web');
         $superAdmin->syncPermissions($categoryPermissions);
         $SuperAdmin->syncPermissions($expensePermissions);
+        $superAdmin->syncPermissions($userPermissions);
     
         $staff = Role::findOrCreate('staff', 'web');
         $staff->syncPermissions([

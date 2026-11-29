@@ -20,7 +20,7 @@ use App\Http\Controllers\LowStockController;
 use App\Http\Controllers\PurchaseReturnController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\SalesReturnController;
-
+use App\Http\Controllers\UserController;
 
 
 // লগইন, রেজিস্টার, পাসওয়ার্ড রিসেট, লগআউট: laravel/ui এর রুট
@@ -181,14 +181,23 @@ Auth::routes();
                 ->middlewareFor(['destroy'], 'can:sales_returns.delete');
 
 
+         Route::resource('users', UserController::class)
+                ->except(['show', 'destroy'])
+                ->middlewareFor(['index'], 'can:users.view')
+                ->middlewareFor(['create', 'store'], 'can:users.create')
+                ->middlewareFor(['edit', 'update'], 'can:users.edit');
+
+
           Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit')->middleware('can:settings.view');
           Route::put('settings', [SettingController::class, 'update'])->name('settings.update')->middleware('can:settings.edit');
+          Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsActive::class])->group(function () {
+    // ... তোমার সব রুট
+});
             
     // যে পেজগুলো এখনো বানাননি: আপাতত "coming soon" পেজ
     // ('menu' ও 'menu/categories' এখানে নেই, কারণ ওগুলো উপরে বানানো হয়ে গেছে)
         $pages = [
             
-         'users',
         'reports/sales', 'reports/purchases', 'reports/inventory', 'reports/profit-loss',
         ];
 
