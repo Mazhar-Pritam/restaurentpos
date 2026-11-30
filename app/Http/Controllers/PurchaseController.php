@@ -20,7 +20,7 @@ class PurchaseController extends Controller
 
     public function index(Request $request)
     {
-        $purchases = Purchase::with('supplier')
+        $purchases = Purchase::with(['supplier', 'returns', 'payments'])
             ->when($request->filled('search'), function ($query) use ($request): void {
                 $term = '%'.$request->input('search').'%';
                 $query->where(function ($q) use ($term): void {
@@ -90,9 +90,9 @@ class PurchaseController extends Controller
 
     public function edit(Purchase $purchase)
     {
-        if ($purchase->returns()->exists()) {
+        if ($purchase->returns()->exists() || $purchase->payments()->exists()) {
             return redirect()->route('purchases.index')
-                ->with('error', 'This purchase has returns, so it can no longer be edited. Delete its returns first.');
+                ->with('error', 'This purchase has returns or later payments, so it can no longer be edited. Delete its returns/payments first.');
         }
 
         $purchase->load('items');
@@ -112,9 +112,9 @@ class PurchaseController extends Controller
 
     public function update(PurchaseRequest $request, Purchase $purchase)
     {
-        if ($purchase->returns()->exists()) {
+        if ($purchase->returns()->exists() || $purchase->payments()->exists()) {
             return redirect()->route('purchases.index')
-                ->with('error', 'This purchase has returns, so it can no longer be edited. Delete its returns first.');
+                ->with('error', 'This purchase has returns or later payments, so it can no longer be edited. Delete its returns/payments first.');
         }
 
         try {
@@ -152,9 +152,9 @@ class PurchaseController extends Controller
 
     public function destroy(Purchase $purchase)
     {
-        if ($purchase->returns()->exists()) {
+        if ($purchase->returns()->exists() || $purchase->payments()->exists()) {
             return redirect()->route('purchases.index')
-                ->with('error', 'This purchase has returns, so it can no longer be deleted. Delete its returns first.');
+                ->with('error', 'This purchase has returns or later payments, so it can no longer be deleted. Delete its returns/payments first.');
         }
 
         try {

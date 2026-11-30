@@ -85,10 +85,19 @@
                 <a class="btn btn-sm btn-light" href="{{ route('purchases.show', $purchase) }}">
                   <i class="bi bi-printer"></i> View
                 </a>
+                @can('supplier_payments.create')
+                  @if ($purchase->due > 0.005)
+                    <a class="btn btn-sm btn-accent" href="{{ route('supplier-payments.create', ['purchase' => $purchase->id]) }}">
+                      <i class="bi bi-cash-coin"></i> Pay
+                    </a>
+                  @endif
+                @endcan
                 @can('purchases.edit')
-                  <a class="btn btn-sm btn-light" href="{{ route('purchases.edit', $purchase) }}">
-                    <i class="bi bi-pencil"></i> Edit
-                  </a>
+                  @if ($purchase->returns->isEmpty() && $purchase->payments->isEmpty())
+                    <a class="btn btn-sm btn-light" href="{{ route('purchases.edit', $purchase) }}">
+                      <i class="bi bi-pencil"></i> Edit
+                    </a>
+                  @endif
                 @endcan
                 @can('purchases.delete')
                   <form class="d-inline" method="POST" action="{{ route('purchases.destroy', $purchase) }}"

@@ -24,7 +24,9 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\CashRegisterController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\DashboardController;
-
+use App\Http\Controllers\SupplierPaymentController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SearchController;
 
 // লগইন, রেজিস্টার, পাসওয়ার্ড রিসেট, লগআউট: laravel/ui এর রুট
 // (লগআউট রুটও এর ভেতরেই আছে, আলাদা করে লাগবে না)
@@ -101,6 +103,15 @@ Auth::routes();
             ->middlewareFor('edit', 'can:recipes.edit')
             ->middlewareFor('update', 'can:recipes.edit')
             ->middlewareFor('destroy', 'can:recipes.delete');
+
+
+        Route::resource('purchases/payments', SupplierPaymentController::class)
+            ->only(['index', 'create', 'store', 'destroy'])
+            ->names('supplier-payments')
+            ->parameters(['payments' => 'supplier_payment'])
+            ->middlewareFor(['index'], 'can:supplier_payments.view')
+            ->middlewareFor(['create', 'store'], 'can:supplier_payments.create')
+            ->middlewareFor(['destroy'], 'can:supplier_payments.delete');
 
          Route::resource('purchases', PurchaseController::class)
             ->middlewareFor(['index', 'show'], 'can:purchases.view')
@@ -207,11 +218,17 @@ Auth::routes();
                 Route::get('profit-loss', [ReportController::class, 'profitLoss'])->name('profit-loss')->middleware('can:reports.profit_loss');
                  });
 
-          Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit')->middleware('can:settings.view');
-          Route::put('settings', [SettingController::class, 'update'])->name('settings.update')->middleware('can:settings.edit');
-          Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsActive::class])->group(function () {
-    // ... তোমার সব রুট
-});
+                 Route::get('profile', [ProfileController::class, 'edit'])->name('profile.edit');
+                Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
+                Route::put('profile/password', [ProfileController::class, 'password'])->name('profile.password');
+
+                Route::get('search', [SearchController::class, 'index'])->name('search');
+
+                    Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit')->middleware('can:settings.view');
+                    Route::put('settings', [SettingController::class, 'update'])->name('settings.update')->middleware('can:settings.edit');
+                    Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsActive::class])->group(function () {
+                // ... তোমার সব রুট
+            });
             
     // যে পেজগুলো এখনো বানাননি: আপাতত "coming soon" পেজ
     // ('menu' ও 'menu/categories' এখানে নেই, কারণ ওগুলো উপরে বানানো হয়ে গেছে)

@@ -9,7 +9,7 @@ class CashRegisterSession extends Model
 {
     protected $fillable = [
         'status', 'opened_at', 'opening_cash', 'opened_by', 'closed_at', 'cash_sales', 'cash_refunds',
-        'cash_expenses', 'expected_cash', 'counted_cash', 'difference', 'closed_by', 'note',
+        'cash_expenses', 'cash_supplier_payments', 'expected_cash', 'counted_cash', 'difference', 'closed_by', 'note',
     ];
 
     protected $casts = [
@@ -19,6 +19,7 @@ class CashRegisterSession extends Model
         'cash_sales'    => 'decimal:2',
         'cash_refunds'  => 'decimal:2',
         'cash_expenses' => 'decimal:2',
+        'cash_supplier_payments' => 'decimal:2',
         'expected_cash' => 'decimal:2',
         'counted_cash'  => 'decimal:2',
         'difference'    => 'decimal:2',
@@ -50,6 +51,7 @@ class CashRegisterSession extends Model
                 'cash_sales'    => (float) $this->cash_sales,
                 'cash_refunds'  => (float) $this->cash_refunds,
                 'cash_expenses' => (float) $this->cash_expenses,
+                'cash_supplier_payments' => (float) $this->cash_supplier_payments,
                 'expected_cash' => (float) $this->expected_cash,
             ];
         }
@@ -68,11 +70,15 @@ class CashRegisterSession extends Model
         $expenses = (float) Expense::where('payment_method', 'cash')
             ->whereBetween('created_at', [$from, $to])->sum('amount');
 
+        $supplier = (float) SupplierPayment::where('method', 'cash')
+            ->whereBetween('created_at', [$from, $to])->sum('amount');
+
         return [
             'cash_sales'    => round($sales, 2),
             'cash_refunds'  => round($refunds, 2),
             'cash_expenses' => round($expenses, 2),
-            'expected_cash' => round($opening + $sales - $refunds - $expenses, 2),
+            'cash_supplier_payments' => round($supplier, 2),
+            'expected_cash' => round($opening + $sales - $refunds - $expenses - $supplier, 2),
         ];
     }
 }
