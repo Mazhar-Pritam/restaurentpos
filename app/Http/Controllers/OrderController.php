@@ -66,8 +66,8 @@ class OrderController extends Controller
             return back()->withInput()->with('error', $e->getMessage());
         }
 
-        // রিসিট খুলে নিজে থেকে প্রিন্ট ডায়ালগ আসবে
-        return redirect()->route('orders.show', ['order' => $order, 'print' => 1])
+        // অর্ডারের পর আগে কিচেনের KOT (দাম ছাড়া) খুলে প্রিন্ট ডায়ালগ আসবে; কাস্টমার বিল সেখান থেকে খোলা যাবে
+        return redirect()->route('orders.kot', ['order' => $order, 'print' => 1])
             ->with('success', 'Order '.$order->order_no.' placed.');
     }
 
@@ -100,6 +100,17 @@ class OrderController extends Controller
         return view('orders.show', compact('order', 'settings'));
     }
 
+    /** Kitchen Order Ticket: রান্নাঘরের জন্য, কোনো দাম বা মোট নেই */
+    public function kot(Order $order)
+    {
+        $order->load(['items', 'table', 'user']);
+
+        return view('orders.kot', [
+            'order' => $order,
+            'name'  => Setting::get('restaurant_name', 'Restaurant POS'),
+        ]);
+    }
+
     public function updateStatus(Request $request, Order $order)
     {
         $data = $request->validate([
@@ -109,21 +120,6 @@ class OrderController extends Controller
         $this->orders->updateStatus($order, $data['status']);
 
         return back()->with('success', 'Order '.$order->order_no.' marked '.strtolower(Order::STATUSES[$data['status']]).'.');
-    }
-
-    public function kitchen()
-    {
-        $cooking = Order::with(['items', 'table', 'customer'])
-            ->where('status', 'cooking')
-            ->orderBy('created_at')
-            ->get();
-
-        $ready = Order::with(['items', 'table', 'customer'])
-            ->where('status', 'ready')
-            ->orderBy('created_at')
-            ->get();
-
-        return view('kitchen.index', compact('cooking', 'ready'));
     }
 
     public function destroy(Order $order)

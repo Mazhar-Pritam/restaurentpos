@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Receipt {{ $order->order_no }} · {{ $settings['name'] }}</title>
+  <title>Bill {{ $order->order_no }} · {{ $settings['name'] }}</title>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
@@ -35,7 +35,10 @@
       @can('orders.create')
         <a class="btn btn-light" href="{{ route('pos') }}"><i class="bi bi-plus-lg"></i> New order</a>
       @endcan
-      <button class="btn btn-accent" type="button" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
+      <button class="btn btn-accent" type="button" onclick="window.print()"><i class="bi bi-printer"></i> Print bill</button>
+    </div>
+    <div class="mt-2">
+      <a class="btn btn-sm btn-light w-100" href="{{ route('orders.kot', $order) }}"><i class="bi bi-fire"></i> Kitchen ticket (KOT, no prices)</a>
     </div>
   </div>
 

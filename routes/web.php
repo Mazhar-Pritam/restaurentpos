@@ -137,6 +137,10 @@ Auth::routes();
           Route::delete('orders/{order}', [OrderController::class, 'destroy'])->name('orders.destroy')->middleware('can:orders.delete');
           Route::get('kitchen', [OrderController::class, 'kitchen'])->name('kitchen')->middleware('can:orders.view');
 
+             Route::get('orders/{order}/kot', [OrderController::class, 'kot'])
+                ->name('orders.kot')
+                ->middleware('can:orders.view');
+
           Route::resource('reservations', ReservationController::class)
             ->except('show')
             ->middlewareFor('index', 'can:reservations.view')
