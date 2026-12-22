@@ -237,7 +237,14 @@ Auth::routes();
                     Route::put('settings', [SettingController::class, 'update'])->name('settings.update')->middleware('can:settings.edit');
                     Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsActive::class])->group(function () {
                 // ... তোমার সব রুট
+                Route::resource('delivery-zones', \App\Http\Controllers\DeliveryZoneController::class)
+                ->except(['show', 'destroy'])
+                ->parameters(['delivery-zones' => 'delivery_zone'])
+                ->middlewareFor('index', 'can:settings.view')
+                ->middlewareFor(['create', 'store', 'edit', 'update'], 'can:settings.edit');
             });
+
+            
             
     // যে পেজগুলো এখনো বানাননি: আপাতত "coming soon" পেজ
     // ('menu' ও 'menu/categories' এখানে নেই, কারণ ওগুলো উপরে বানানো হয়ে গেছে)

@@ -11,6 +11,7 @@
     ['Money',      [['Expenses', 'bi-wallet2', 'expenses', 'expenses.view'], ['Cash register', 'bi-cash-stack', 'expenses/cash-register', 'register.view']]],
     ['Reports',    [['Sales report', 'bi-bar-chart-line', 'reports/sales', 'reports.sales'], ['Purchase report', 'bi-bag', 'reports/purchases', 'reports.purchases'], ['Inventory report', 'bi-boxes', 'reports/inventory', 'reports.inventory'], ['Profit and loss', 'bi-graph-up-arrow', 'reports/profit-loss', 'reports.profit_loss']]],
     ['Admin',      [['Settings', 'bi-gear', 'settings', 'settings.view']]],
+    ['Delivery zones', 'bi-geo-alt', 'delivery-zones', 'settings.view'],
   ];
 
   // যে পারমিশন নেই সেই লিংক বাদ; ফাঁকা গ্রুপও বাদ
