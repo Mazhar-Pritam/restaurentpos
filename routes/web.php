@@ -27,6 +27,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\SupplierPaymentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
+use App\Http\Controllers\KitchenController;
 
 // লগইন, রেজিস্টার, পাসওয়ার্ড রিসেট, লগআউট: laravel/ui এর রুট
 // (লগআউট রুটও এর ভেতরেই আছে, আলাদা করে লাগবে না)
@@ -135,11 +136,15 @@ Auth::routes();
           Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show')->middleware('can:orders.view');
           Route::patch('orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status')->middleware('can:orders.update_status');
           Route::delete('orders/{order}', [OrderController::class, 'destroy'])->name('orders.destroy')->middleware('can:orders.delete');
-          Route::get('kitchen', [OrderController::class, 'kitchen'])->name('kitchen')->middleware('can:orders.view');
+         Route::get('kitchen', [OrderController::class, 'kitchen'])->name('kitchen');
 
              Route::get('orders/{order}/kot', [OrderController::class, 'kot'])
                 ->name('orders.kot')
                 ->middleware('can:orders.view');
+
+                Route::get('kitchen', [KitchenController::class, 'index'])
+    ->name('kitchen')
+    ->middleware('can:kitchen.view');
 
           Route::resource('reservations', ReservationController::class)
             ->except('show')
