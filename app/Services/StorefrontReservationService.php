@@ -144,7 +144,7 @@ class StorefrontReservationService
                 'customer_id'    => null,
                 'web_account_id' => $account->id,
                 'name'           => $account->name,
-                'phone'          => $account->phone,
+                'phone'          => $data['phone'] ?? $account->phone,
                 'guests'         => (int) $data['guests'],
                 'reserved_at'    => $at,
                 'status'         => 'booked',

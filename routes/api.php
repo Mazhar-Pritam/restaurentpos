@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Store\AddressController;
 use App\Http\Controllers\Store\AuthController;
 use App\Http\Controllers\Store\MenuController;
 use App\Http\Controllers\Store\OrderController;
@@ -21,6 +22,12 @@ Route::prefix('store')->name('store.')->group(function () {
         Route::post('logout', [AuthController::class, 'logout'])->name('logout');
         Route::get('me', [AuthController::class, 'me'])->name('me');
         Route::put('me', [AuthController::class, 'update'])->name('me.update');
+        Route::put('me/password', [AuthController::class, 'password'])->middleware('throttle:10,1')->name('me.password');
+
+        Route::get('addresses', [AddressController::class, 'index'])->name('addresses.index');
+        Route::post('addresses', [AddressController::class, 'store'])->name('addresses.store');
+        Route::put('addresses/{id}', [AddressController::class, 'update'])->whereNumber('id')->name('addresses.update');
+        Route::delete('addresses/{id}', [AddressController::class, 'destroy'])->whereNumber('id')->name('addresses.destroy');
 
         Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
         Route::post('orders', [OrderController::class, 'store'])->middleware('throttle:20,1')->name('orders.store');

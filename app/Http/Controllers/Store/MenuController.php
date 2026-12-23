@@ -56,7 +56,7 @@ class MenuController extends Controller
                     'description' => $item->description ?? null,
                     'price'       => (float) $item->price,
                     'category'    => $item->category?->name ?? 'Other',
-                    'image'       => $item->image_url,
+                    'image'       => $this->imageUrl($item),
                     'max'         => $max,
                 ];
             })->values();
@@ -65,5 +65,27 @@ class MenuController extends Controller
             'categories' => $items->pluck('category')->unique()->sort()->values(),
             'items'      => $items,
         ]);
+    }
+
+    /**
+     * ছবির পুরো ঠিকানা (http://localhost:8000/storage/...)।
+     * ওয়েবসাইট আলাদা পোর্টে (5173) চলে, তাই "/storage/..." ধরনের ছোট ঠিকানায় ছবি ভাঙে।
+     * POS-এর image_url যেমনই দিক, এখানে পথটুকু নিয়ে এই সার্ভারের ঠিকানা বসানো হয়।
+     */
+    private function imageUrl($item): ?string
+    {
+        $raw = $item->image_url ?? null;
+
+        if (! $raw) {
+            $file = $item->image ?? $item->image_path ?? null;   // কলামের নাম প্রজেক্টভেদে আলাদা হতে পারে
+            if (! $file) {
+                return null;
+            }
+            $raw = preg_match('#^(https?:)?//#', $file) ? $file : '/storage/'.ltrim($file, '/');
+        }
+
+        $path = parse_url($raw, PHP_URL_PATH) ?: $raw;
+
+        return request()->getSchemeAndHttpHost().'/'.ltrim($path, '/');
     }
 }

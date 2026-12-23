@@ -39,7 +39,10 @@ class ReservationController extends Controller
             'time'   => ['required', 'date_format:H:i'],
             'guests' => ['required', 'integer', 'min:1', 'max:'.Svc::MAX_GUESTS],
             'note'   => ['nullable', 'string', 'max:120'],
-        ]);
+            // ইমেইলে খোলা অ্যাকাউন্টে ফোন নেই, তখন বুকিংয়ের সময় ফোন লাগে
+            'phone'  => [$request->attributes->get('web_account')->phone ? 'nullable' : 'required', 'regex:/^01[3-9][0-9]{8}$/'],
+        ], ['phone.required' => 'Please enter a mobile number so we can reach you about your booking.',
+            'phone.regex'    => 'Enter a valid mobile number (01XXXXXXXXX).']);
 
         try {
             $res = $this->service->book($request->attributes->get('web_account'), $data);

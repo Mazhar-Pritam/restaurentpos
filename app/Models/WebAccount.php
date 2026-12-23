@@ -13,6 +13,11 @@ class WebAccount extends Model
 
     protected $casts = ['password' => 'hashed'];
 
+    public function addresses()
+    {
+        return $this->hasMany(WebAddress::class);
+    }
+
     public function tokens()
     {
         return $this->hasMany(WebAccountToken::class);
