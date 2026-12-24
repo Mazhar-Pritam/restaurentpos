@@ -242,6 +242,16 @@ Auth::routes();
                 ->parameters(['delivery-zones' => 'delivery_zone'])
                 ->middlewareFor('index', 'can:settings.view')
                 ->middlewareFor(['create', 'store', 'edit', 'update'], 'can:settings.edit');
+
+                Route::resource('coupons', \App\Http\Controllers\CouponController::class)
+                ->except(['show', 'destroy'])
+                ->middlewareFor('index', 'can:settings.view')
+                ->middlewareFor(['create', 'store', 'edit', 'update'], 'can:settings.edit');
+                
+                Route::get('web-payments', [\App\Http\Controllers\WebPaymentController::class, 'index'])
+                    ->name('web-payments.index')->middleware('can:orders.view');
+                Route::post('web-payments/{web_payment}/refund', [\App\Http\Controllers\WebPaymentController::class, 'refund'])
+                    ->name('web-payments.refund')->middleware('can:settings.edit');
             });
 
             

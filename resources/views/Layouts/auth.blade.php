@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>@yield('title', 'Sign in') · Restaurant POS</title>
+  <title>@yield('title', 'Sign in') · Hidden Kitchen</title>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
@@ -42,12 +42,12 @@
           <li><i class="bi bi-check2-circle"></i>Daily sales and profit at a glance</li>
         </ul>
       </div>
-      <div class="small" style="color:#7d869b">Restaurant POS demo theme.</div>
+      <div class="small" style="color:#7d869b">Hidden Kitchen demo theme.</div>
     </div>
 
     <div class="auth-main">
       <div class="auth-card">
-        <div class="auth-mobile-brand"><i class="bi bi-fire"></i>Restaurant POS</div>
+        <div class="auth-mobile-brand"><i class="bi bi-fire"></i>Hidden Kitchen</div>
         <div class="card-x p-4">
           @yield('content')
         </div>

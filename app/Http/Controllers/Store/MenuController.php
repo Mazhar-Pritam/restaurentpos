@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\DeliveryZone;
 use App\Models\MenuItem;
 use App\Models\Setting;
+use App\Services\SslCommerzService;
 use App\Services\StorefrontOrderService;
 
 class MenuController extends Controller
@@ -19,6 +20,7 @@ class MenuController extends Controller
             'phone'        => Setting::get('phone', ''),
             'vat_rate'     => (float) Setting::get('vat_rate', 0),
             'delivery_fee' => StorefrontOrderService::deliveryFee(),   // জোন না থাকলে এই সমান চার্জ
+            'online_payment' => app(SslCommerzService::class)->enabled(),   // .env-এ চাবি না থাকলে ওয়েবসাইটে অনলাইন অপশন আসে না
             'open_time'    => Setting::get('open_time', '11:00'),
             'close_time'   => Setting::get('close_time', '22:00'),
             'zones'        => DeliveryZone::active()->get()->map(fn ($z) => [

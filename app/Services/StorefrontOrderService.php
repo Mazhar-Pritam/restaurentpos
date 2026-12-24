@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\CouponRedemption;
 use App\Models\DeliveryZone;
 use App\Models\Order;
 use App\Models\Setting;
@@ -16,7 +17,7 @@ use Illuminate\Support\Str;
  */
 class StorefrontOrderService
 {
-    public function __construct(private OrderService $orders)
+    public function __construct(private OrderService $orders, private CouponService $coupons)
     {
     }
 
@@ -36,13 +37,31 @@ class StorefrontOrderService
         return DB::transaction(function () use ($account, $data) {
             $isDelivery = $data['type'] === 'delivery';
 
+            // কুপন: সারি লক করে যাচাই, যাতে একই সময়ে দুজন শেষ ব্যবহারটা নিতে না পারে
+            $coupon = null;
+            $deal   = null;
+            if (! empty($data['coupon_code'])) {
+                $coupon = $this->coupons->find($data['coupon_code'], true);
+                if (! $coupon) {
+                    throw new DomainException('This coupon code is not valid.');
+                }
+                $deal = $this->coupons->evaluate($coupon, $account, $this->coupons->subtotalOf($data['items']), $data['type']);
+            }
+
             // দাম ও মোট সার্ভারে হিসাব হয়; ব্রাউজার থেকে শুধু আইটেম ও পরিমাণ নেওয়া হয়
+            // ছাড় POS-এর OrderService-এর নিয়মেই লাগে: খাবারের সাবটোটালে ছাড়, তারপর VAT। ডেলিভারি চার্জে ছাড় নয়।
             $order = $this->orders->create([
                 'type'           => 'takeaway',
                 'payment_method' => 'cash',
                 'note'           => null,
                 'items'          => $data['items'],
+                'discount_type'  => $deal['order_type'] ?? null,
+                'discount_value' => $deal['order_value'] ?? 0,
             ], null);
+
+            if ($deal && abs((float) $order->discount_amount - $deal['amount']) > 0.01) {
+                throw new DomainException('Could not apply the coupon. Please try again.');   // নিরাপত্তা: হিসাব না মিললে অর্ডার বাতিল
+            }
 
             $fee      = 0.0;
             $zoneName = null;
@@ -83,7 +102,17 @@ class StorefrontOrderService
                 'delivery_fee'     => $fee,
                 'total'            => round((float) $order->total + $fee, 2),
                 'note'             => Str::limit($note, 250, ''),
+                'coupon_code'      => $coupon?->code,
             ])->save();
+
+            if ($coupon) {
+                CouponRedemption::create([
+                    'coupon_id'      => $coupon->id,
+                    'web_account_id' => $account->id,
+                    'order_id'       => $order->id,
+                    'amount'         => $order->discount_amount,
+                ]);
+            }
 
             return $order->fresh(['items']);
         });

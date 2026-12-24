@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Store;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\WebPayment;
+use App\Services\StorefrontPaymentService;
 use App\Services\StorefrontOrderService;
 use DomainException;
 use Illuminate\Http\Request;
@@ -11,7 +13,7 @@ use Illuminate\Validation\Rule;
 
 class OrderController extends Controller
 {
-    public function __construct(private StorefrontOrderService $service)
+    public function __construct(private StorefrontOrderService $service, private StorefrontPaymentService $payments)
     {
     }
 
@@ -25,7 +27,9 @@ class OrderController extends Controller
             'delivery_address'     => [Rule::requiredIf(fn () => $request->input('type') === 'delivery'), 'nullable', 'string', 'max:150'],
             'delivery_zone_id'     => [Rule::requiredIf(fn () => $request->input('type') === 'delivery' && StorefrontOrderService::zonesEnabled()),
                 'nullable', Rule::exists('delivery_zones', 'id')->where('is_active', 1)],
+            'payment'              => ['nullable', Rule::in(['cod', 'online'])],
             'note'                 => ['nullable', 'string', 'max:60'],
+            'coupon_code'          => ['nullable', 'string', 'max:30'],
             'items'                => ['required', 'array', 'min:1', 'max:40'],
             'items.*.menu_item_id' => ['required', 'distinct',
                 Rule::exists('menu_items', 'id')->where(fn ($q) => $q->whereNull('deleted_at')->where('is_active', 1))],
@@ -38,6 +42,20 @@ class OrderController extends Controller
             'items.required'            => 'Your cart is empty.',
             'items.*.menu_item_id.exists' => 'One of the items is no longer available. Please refresh the menu.',
         ]);
+
+        $online = ($data['payment'] ?? 'cod') === 'online';
+        unset($data['payment']);
+
+        // অনলাইন পেমেন্ট: অর্ডার এখনই হয় না; গেটওয়ের URL ফেরত যায়, টাকা এলে তবেই অর্ডার তৈরি হয়
+        if ($online) {
+            try {
+                [$payment, $url] = $this->payments->start($account, $data);
+            } catch (DomainException $e) {
+                return response()->json(['message' => $e->getMessage()], 422);
+            }
+
+            return response()->json(['payment' => 'online', 'redirect_url' => $url, 'tran_id' => $payment->tran_id], 200);
+        }
 
         try {
             $order = $this->service->place($account, $data);
@@ -86,10 +104,13 @@ class OrderController extends Controller
             'type'             => $o->type,
             'status'           => $o->status,
             'subtotal'         => (float) $o->subtotal,
+            'discount_amount'  => (float) $o->discount_amount,
+            'coupon_code'      => $o->coupon_code,
             'vat_amount'       => (float) $o->vat_amount,
             'delivery_fee'     => (float) $o->delivery_fee,
             'total'            => (float) $o->total,
             'payment_method'   => $o->payment_method,
+            'paid_online'      => WebPayment::where('order_id', $o->id)->where('status', 'paid')->exists(),
             'delivery_phone'   => $o->delivery_phone,
             'delivery_address' => $o->delivery_address,
             'delivery_zone'    => $o->delivery_zone,

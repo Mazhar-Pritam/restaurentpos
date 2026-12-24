@@ -10,8 +10,9 @@
     ['People',     [['Customers', 'bi-people', 'customers', 'customers.view'], ['Users and roles', 'bi-person-gear', 'users', 'users.view']]],
     ['Money',      [['Expenses', 'bi-wallet2', 'expenses', 'expenses.view'], ['Cash register', 'bi-cash-stack', 'expenses/cash-register', 'register.view']]],
     ['Reports',    [['Sales report', 'bi-bar-chart-line', 'reports/sales', 'reports.sales'], ['Purchase report', 'bi-bag', 'reports/purchases', 'reports.purchases'], ['Inventory report', 'bi-boxes', 'reports/inventory', 'reports.inventory'], ['Profit and loss', 'bi-graph-up-arrow', 'reports/profit-loss', 'reports.profit_loss']]],
-    ['Admin',      [['Settings', 'bi-gear', 'settings', 'settings.view']]],
-    ['Delivery zones', 'bi-geo-alt', 'delivery-zones', 'settings.view'],
+        ['Admin',      [['Settings', 'bi-gear', 'settings', 'settings.view'], ['Delivery zones', 'bi-geo-alt', 'delivery-zones', 'settings.view'], ['Coupons', 'bi-ticket-perforated', 'coupons', 'settings.view', 'Online payments', 'bi-credit-card', 'web-payments', 'orders.view']]],
+        
+
   ];
 
   // যে পারমিশন নেই সেই লিংক বাদ; ফাঁকা গ্রুপও বাদ
@@ -30,7 +31,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>@yield('title', 'Dashboard') · Restaurant POS</title>
+  <title>@yield('title', 'Dashboard') · Hidden Kitchen</title>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
@@ -40,7 +41,7 @@
 
   {{-- ===== SIDEBAR ===== --}}
   <aside class="sidebar" aria-label="Main navigation">
-    <a class="brand" href="{{ url('dashboard') }}"><i class="bi bi-fire"></i>Restaurant POS</a>
+    <a class="brand" href="{{ url('dashboard') }}"><i class="bi bi-fire"></i>Hidden Kitchen</a>
 
     @foreach ($menu as [$group, $items])
       <div class="grp">{{ $group }}</div>
@@ -109,7 +110,7 @@
     <main class="content">
       @yield('content')
     </main>
-    <footer class="footer">Restaurant POS demo theme. Sample data only.</footer>
+    <footer class="footer">Hidden Kitchen demo theme. Sample data only.</footer>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
