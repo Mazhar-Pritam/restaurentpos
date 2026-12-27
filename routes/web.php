@@ -252,6 +252,22 @@ Auth::routes();
                     ->name('web-payments.index')->middleware('can:orders.view');
                 Route::post('web-payments/{web_payment}/refund', [\App\Http\Controllers\WebPaymentController::class, 'refund'])
                     ->name('web-payments.refund')->middleware('can:settings.edit');
+
+                 Route::get('deliveries', [\App\Http\Controllers\DeliveryController::class, 'index'])
+                    ->name('deliveries.index')->middleware('can:orders.update_status');
+                Route::post('deliveries/{order}/rider', [\App\Http\Controllers\DeliveryController::class, 'assign'])
+                    ->name('deliveries.assign')->middleware('can:orders.update_status');
+
+                Route::get('riders', [\App\Http\Controllers\RiderController::class, 'index'])
+                    ->name('riders.index')->middleware('can:settings.view');
+                Route::post('riders', [\App\Http\Controllers\RiderController::class, 'store'])
+                    ->name('riders.store')->middleware('can:settings.edit');
+                Route::put('riders/{rider}', [\App\Http\Controllers\RiderController::class, 'update'])
+                    ->name('riders.update')->middleware('can:settings.edit');
+                    Route::get('reports/web-orders', [\App\Http\Controllers\WebOrderReportController::class, 'index'])
+                    ->name('reports.web-orders')->middleware('can:reports.sales');
+
+   
             });
 
             

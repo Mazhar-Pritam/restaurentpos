@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Store;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\Rider;
 use App\Models\WebPayment;
 use App\Services\StorefrontPaymentService;
 use App\Services\StorefrontOrderService;
@@ -114,6 +115,9 @@ class OrderController extends Controller
             'delivery_phone'   => $o->delivery_phone,
             'delivery_address' => $o->delivery_address,
             'delivery_zone'    => $o->delivery_zone,
+            // রাইডার শুধু খাবার রওনা দেওয়ার পর (Ready) থেকে ডেলিভারি পর্যন্ত কাস্টমারকে দেখানো হয়
+            'rider'            => ($o->type === 'delivery' && $o->status === 'ready' && $o->rider_id && ($r = Rider::find($o->rider_id)))
+                ? ['name' => $r->name, 'phone' => $r->phone] : null,
             'created_at'       => $o->created_at->toIso8601String(),
             'items'            => $o->items->map(fn ($i) => [
                 'name'       => $i->item_name,

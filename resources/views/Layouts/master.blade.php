@@ -11,6 +11,12 @@
     ['Money',      [['Expenses', 'bi-wallet2', 'expenses', 'expenses.view'], ['Cash register', 'bi-cash-stack', 'expenses/cash-register', 'register.view']]],
     ['Reports',    [['Sales report', 'bi-bar-chart-line', 'reports/sales', 'reports.sales'], ['Purchase report', 'bi-bag', 'reports/purchases', 'reports.purchases'], ['Inventory report', 'bi-boxes', 'reports/inventory', 'reports.inventory'], ['Profit and loss', 'bi-graph-up-arrow', 'reports/profit-loss', 'reports.profit_loss']]],
             ['Admin',      [['Settings', 'bi-gear', 'settings', 'settings.view'], ['Delivery zones', 'bi-geo-alt', 'delivery-zones', 'settings.view'], ['Coupons', 'bi-ticket-perforated', 'coupons', 'settings.view']]],
+             ['Orders',     [['POS terminal', 'bi-receipt', 'pos', 'orders.create'], ['All orders', 'bi-list-check', 'orders', 'orders.view'], ['Deliveries', 'bi-bicycle', 'deliveries', 'orders.update_status'], ['Online payments', 'bi-credit-card', 'web-payments', 'orders.view'], ['Sales returns', 'bi-arrow-return-left', 'orders/returns', 'sales_returns.view']]],
+
+    ['People',     [['Customers', 'bi-people', 'customers', 'customers.view'], ['Riders', 'bi-person-badge', 'riders', 'settings.view'], ['Users and roles', 'bi-person-gear', 'users', 'users.view']]],
+
+    ['Reports',    [['Sales report', 'bi-bar-chart-line', 'reports/sales', 'reports.sales'], ['Web orders', 'bi-globe', 'reports/web-orders', 'reports.sales'], ['Purchase report', 'bi-bag', 'reports/purchases', 'reports.purchases'], ['Inventory report', 'bi-boxes', 'reports/inventory', 'reports.inventory'], ['Profit and loss', 'bi-graph-up-arrow', 'reports/profit-loss', 'reports.profit_loss']]],
+
   ];
         
 

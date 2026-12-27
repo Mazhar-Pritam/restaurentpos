@@ -151,7 +151,7 @@ class StorefrontPaymentService
     }
 
     /** গেটওয়ের card_type থেকে POS-এর "Paid by" মান; ক্যাশ নয়, তাই ক্যাশ রেজিস্টারে ঢোকে না */
-    private function posMethod(?string $cardType): string
+    public function posMethod(?string $cardType): string
     {
         $keys = array_keys(Order::PAYMENT_METHODS);
         $t    = strtolower((string) $cardType);
