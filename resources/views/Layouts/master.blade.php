@@ -2,7 +2,7 @@
   // [group, [[label, icon, path (without .html), permission or null (সবাই দেখবে)], ...]]
   $menu = [
     ['Overview',   [['Dashboard', 'bi-speedometer2', 'dashboard', null]]],
-    ['Orders',     [['POS terminal', 'bi-receipt', 'pos', 'orders.create'], ['All orders', 'bi-list-check', 'orders', 'orders.view'], ['Sales returns', 'bi-arrow-return-left', 'orders/returns', 'sales_returns.view']]],
+    ['Orders',     [['POS terminal', 'bi-receipt', 'pos', 'orders.create'], ['All orders', 'bi-list-check', 'orders', 'orders.view'], ['Online payments', 'bi-credit-card', 'web-payments', 'orders.view'], ['Sales returns', 'bi-arrow-return-left', 'orders/returns', 'sales_returns.view']]],
     ['Restaurant', [['Tables', 'bi-grid-3x3-gap', 'tables', 'tables.view'], ['Kitchen display', 'bi-fire', 'kitchen', 'kitchen.view'], ['Reservations', 'bi-calendar-check', 'reservations', 'reservations.view']]],
     ['Menu',       [['Menu items', 'bi-egg-fried', 'menu', 'menu_items.view'], ['Categories', 'bi-tags', 'menu/categories', 'categories.view'], ['Recipes', 'bi-journal-text', 'menu/recipes', 'recipes.view']]],
     ['Inventory',  [['Ingredients', 'bi-box-seam', 'inventory', 'ingredients.view'], ['Low stock', 'bi-exclamation-triangle', 'inventory/low-stock', 'ingredients.view'], ['Stock adjustments', 'bi-sliders', 'stock-adjustments', 'stock_adjustments.view']]],
@@ -10,10 +10,11 @@
     ['People',     [['Customers', 'bi-people', 'customers', 'customers.view'], ['Users and roles', 'bi-person-gear', 'users', 'users.view']]],
     ['Money',      [['Expenses', 'bi-wallet2', 'expenses', 'expenses.view'], ['Cash register', 'bi-cash-stack', 'expenses/cash-register', 'register.view']]],
     ['Reports',    [['Sales report', 'bi-bar-chart-line', 'reports/sales', 'reports.sales'], ['Purchase report', 'bi-bag', 'reports/purchases', 'reports.purchases'], ['Inventory report', 'bi-boxes', 'reports/inventory', 'reports.inventory'], ['Profit and loss', 'bi-graph-up-arrow', 'reports/profit-loss', 'reports.profit_loss']]],
-        ['Admin',      [['Settings', 'bi-gear', 'settings', 'settings.view'], ['Delivery zones', 'bi-geo-alt', 'delivery-zones', 'settings.view'], ['Coupons', 'bi-ticket-perforated', 'coupons', 'settings.view', 'Online payments', 'bi-credit-card', 'web-payments', 'orders.view']]],
+            ['Admin',      [['Settings', 'bi-gear', 'settings', 'settings.view'], ['Delivery zones', 'bi-geo-alt', 'delivery-zones', 'settings.view'], ['Coupons', 'bi-ticket-perforated', 'coupons', 'settings.view']]],
+  ];
         
 
-  ];
+  
 
   // যে পারমিশন নেই সেই লিংক বাদ; ফাঁকা গ্রুপও বাদ
   $menu = collect($menu)
