@@ -67,10 +67,24 @@ class OrderController extends Controller
         }
 
         // অর্ডারের পর আগে কিচেনের KOT (দাম ছাড়া) খুলে প্রিন্ট ডায়ালগ আসবে; কাস্টমার বিল সেখান থেকে খোলা যাবে
-        return redirect()->route('orders.kot', ['order' => $order, 'print' => 1])
+        
+            return redirect()->route('orders.print', ['order' => $order, 'print' => 1])
             ->with('success', 'Order '.$order->order_no.' placed.');
     }
 
+    public function printAll(Order $order)
+    {
+        $order->load(['items', 'table', 'customer', 'user']);
+
+        $settings = [
+            'name'    => Setting::get('restaurant_name', 'Restaurant POS'),
+            'address' => Setting::get('address', ''),
+            'phone'   => Setting::get('phone', ''),
+            'footer'  => Setting::get('receipt_footer', ''),
+        ];
+
+        return view('orders.print', compact('order', 'settings'));
+    }
     public function index(Request $request)
     {
         $query = Order::with(['table', 'customer'])->withCount('items')

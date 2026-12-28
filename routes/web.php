@@ -141,6 +141,7 @@ Auth::routes();
              Route::get('orders/{order}/kot', [OrderController::class, 'kot'])
                 ->name('orders.kot')
                 ->middleware('can:orders.view');
+Route::get('orders/{order}/print', [OrderController::class, 'printAll'])->name('orders.print')->middleware('can:orders.view');
 
                 Route::get('kitchen', [KitchenController::class, 'index'])
     ->name('kitchen')
