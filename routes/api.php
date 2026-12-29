@@ -5,6 +5,7 @@ use App\Http\Controllers\Store\AuthController;
 use App\Http\Controllers\Store\CouponController;
 use App\Http\Controllers\Store\MenuController;
 use App\Http\Controllers\Store\OrderController;
+use App\Http\Controllers\Store\PasswordResetController;
 use App\Http\Controllers\Store\PaymentController;
 use App\Http\Controllers\Store\ReservationController;
 use App\Http\Middleware\AuthenticateWebAccount;
@@ -24,6 +25,8 @@ Route::prefix('store')->name('store.')->group(function () {
     Route::post('payment/ipn', [PaymentController::class, 'ipn'])->name('payment.ipn');
 
     Route::post('register', [AuthController::class, 'register'])->middleware('throttle:10,1')->name('register');
+    Route::post('forgot-password', [PasswordResetController::class, 'forgot'])->middleware('throttle:5,1')->name('password.forgot');
+    Route::post('reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:10,1')->name('password.reset');
     Route::post('login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login');
 
     Route::middleware(AuthenticateWebAccount::class)->group(function () {
